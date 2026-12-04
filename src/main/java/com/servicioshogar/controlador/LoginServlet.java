@@ -1,4 +1,3 @@
-
 package com.servicioshogar.controlador;
 
 import com.servicioshogar.dao.UsuarioDAO;
@@ -68,11 +67,15 @@ public class LoginServlet extends HttpServlet {
             ses.setAttribute("rol", u.getRol());
             ses.setMaxInactiveInterval(1800);
 
-            resp.sendRedirect(req.getContextPath() + "/panel");
+            if ("ADMIN".equals(u.getRol())) {
+                resp.sendRedirect(req.getContextPath() + "/admin");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/panel");
+            }
 
         } catch (SQLException ex) {
             throw new ServletException(
-                    "Error al consultar el usuario. Revisa la conexión MySQL.",
+                    "Error al consultar el usuario en Supabase.",
                     ex
             );
         }

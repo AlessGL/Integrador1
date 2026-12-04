@@ -2,6 +2,7 @@ com\servicioshogar\controlador\PerfilesServlet.class
 com\servicioshogar\controlador\SolicitudesServlet.class
 com\servicioshogar\controlador\MiPerfilServlet.class
 com\servicioshogar\dao\ServicioDAO.class
+com\servicioshogar\controlador\AdminDashboardServlet.class
 com\servicioshogar\controlador\LoginServlet.class
 com\servicioshogar\controlador\BoletasServlet.class
 com\servicioshogar\controlador\ContratarServlet.class
