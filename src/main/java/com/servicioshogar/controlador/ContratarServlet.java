@@ -11,10 +11,11 @@ import java.math.BigDecimal;
 @WebServlet("/contratar")
 public class ContratarServlet extends HttpServlet {
 
+    @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession s = req.getSession(false);
         if (s == null || s.getAttribute("usuarioId") == null) {
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
         if (!"COMPRADOR".equals(s.getAttribute("rol"))) {
@@ -42,6 +43,7 @@ public class ContratarServlet extends HttpServlet {
         }
     }
 
+    @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         HttpSession s = req.getSession(false);
@@ -51,23 +53,37 @@ public class ContratarServlet extends HttpServlet {
         }
         try {
             long id = Long.parseLong(req.getParameter("servicioId"));
-            String problema = req.getParameter("problema"), direccion = req.getParameter("direccion"), fecha = req.getParameter("fecha");
-            if (problema == null || problema.isBlank() || direccion == null || direccion.isBlank() || fecha == null || fecha.isBlank()) {
+            String problema = req.getParameter("problema");
+            String direccion = req.getParameter("direccion");
+            String fecha = req.getParameter("fecha");
+            String ofertaStr = req.getParameter("oferta");
+
+            if (problema == null || problema.isBlank() || direccion == null || direccion.isBlank()
+                    || fecha == null || fecha.isBlank() || ofertaStr == null || ofertaStr.isBlank()) {
                 resp.sendRedirect(req.getContextPath() + "/contratar?servicio=" + id + "&error=datos");
                 return;
             }
-            try (Connection c = Conexion.obtenerConexion(); PreparedStatement p = c.prepareStatement("INSERT INTO solicitudes(comprador_id,servicio_id,descripcion_problema,direccion,fecha_solicitada,precio_acordado) SELECT ?,s.id,?,?,?,s.precio FROM servicios s WHERE s.id=? AND s.activo=TRUE")) {
+            BigDecimal oferta = new BigDecimal(ofertaStr);
+            if (oferta.compareTo(BigDecimal.ZERO) <= 0) {
+                resp.sendRedirect(req.getContextPath() + "/contratar?servicio=" + id + "&error=datos");
+                return;
+            }
+
+            try (Connection c = Conexion.obtenerConexion(); PreparedStatement p = c.prepareStatement(
+                    "INSERT INTO solicitudes(comprador_id,servicio_id,descripcion_problema,direccion,fecha_solicitada,precio_acordado) "
+                    + "SELECT ?,s.id,?,?,?,? FROM servicios s WHERE s.id=? AND s.activo=TRUE")) {
                 p.setLong(1, (Long) s.getAttribute("usuarioId"));
                 p.setString(2, problema.trim());
                 p.setString(3, direccion.trim());
                 p.setTimestamp(4, Timestamp.valueOf(fecha.replace("T", " ") + ":00"));
-                p.setLong(5, id);
+                p.setBigDecimal(5, oferta);
+                p.setLong(6, id);
                 if (p.executeUpdate() == 0) {
                     resp.sendError(404, "Servicio no encontrado.");
                     return;
                 }
             }
-            resp.sendRedirect(req.getContextPath() + "/panel?contratacion=ok");
+            resp.sendRedirect(req.getContextPath() + "/solicitudes?creada=ok");
         } catch (IllegalArgumentException | SQLException e) {
             if (e instanceof SQLException) {
                 throw new ServletException("No se pudo registrar la solicitud.", e);
