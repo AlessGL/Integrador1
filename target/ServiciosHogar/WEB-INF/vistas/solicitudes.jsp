@@ -120,6 +120,21 @@
                 %>
                 <article class="card">
                     <span class="tag"><%= esc(estado)%> <%= saldoPagado ? "· 100% PAGADO" : (adelantoPagado ? "· 50% ADELANTO PAGADO" : "")%></span>
+                    <%
+                        int pasoActual = 1;
+                        if ("ACEPTADA".equals(estado))
+                            pasoActual = 2;
+                        else if ("EN_PROCESO".equals(estado))
+                            pasoActual = 3;
+                        else if ("FINALIZADA".equals(estado))
+                            pasoActual = 4;
+                    %>
+                    <div style="display:flex; gap:4px; margin:10px 0; font-size:11px; font-weight:700; text-align:center;">
+                        <div style="flex:1; padding:5px; border-radius:6px; background:<%= pasoActual >= 1 ? "#dcfce7; color:#166534;" : "#f1f5f9; color:#94a3b8;"%>">1. Oferta</div>
+                        <div style="flex:1; padding:5px; border-radius:6px; background:<%= pasoActual >= 2 ? "#dcfce7; color:#166534;" : "#f1f5f9; color:#94a3b8;"%>">2. Adelanto 50%</div>
+                        <div style="flex:1; padding:5px; border-radius:6px; background:<%= pasoActual >= 3 ? "#dcfce7; color:#166534;" : "#f1f5f9; color:#94a3b8;"%>">3. En Curso</div>
+                        <div style="flex:1; padding:5px; border-radius:6px; background:<%= pasoActual >= 4 ? "#dcfce7; color:#166534;" : "#f1f5f9; color:#94a3b8;"%>">4. Finalizado</div>
+                    </div>
                     <h3><%= esc((String) s.get("titulo"))%></h3>
                     <p><strong><%= "PROVEEDOR".equals(rol) ? "Cliente:" : "Proveedor:"%></strong> <%= esc((String) s.get("contraparte"))%></p>
                     <% if ("PROVEEDOR".equals(rol)) {
@@ -135,6 +150,10 @@
                     <% }%>
                     <p><strong>Detalle:</strong> <%= esc((String) s.get("problema"))%></p>
                     <p><strong>Dirección:</strong> <%= esc((String) s.get("direccion"))%></p>
+                    <% String tel = (String) s.get("telefono");
+                        if (adelantoPagado && tel != null && !tel.isBlank()) {%>
+                    <p style="color:#166534;"><strong>Teléfono de contacto:</strong> <%= esc(tel)%></p>
+                    <% }%>
                     <p><strong>Fecha:</strong> <%= fecha == null ? "-" : formato.format(fecha)%></p>
                     <p class="price">Oferta actual: S/ <%= precio%></p>
                     <% if (contraoferta != null) {%>

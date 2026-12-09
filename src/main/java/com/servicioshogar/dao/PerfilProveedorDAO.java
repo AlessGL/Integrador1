@@ -27,7 +27,8 @@ public class PerfilProveedorDAO {
                    COUNT(DISTINCT r.id) AS total_resenas,
                    CASE WHEN COUNT(DISTINCT r.id) > 0 THEN AVG(r.puntuacion) ELSE pp.puntuacion_demo END AS promedio,
                    CASE WHEN COUNT(DISTINCT r.id) > 0 THEN 'REAL' ELSE 'DEMO' END AS tipo_puntuacion,
-                   CASE WHEN COUNT(DISTINCT r.id) > 0 THEN COUNT(DISTINCT r.id) ELSE pp.resenas_demo END AS cantidad_resenas
+                   CASE WHEN COUNT(DISTINCT r.id) > 0 THEN COUNT(DISTINCT r.id) ELSE pp.resenas_demo END AS cantidad_resenas,
+                   (SELECT r2.comentario FROM resenas r2 WHERE r2.proveedor_id = pp.id AND r2.comentario IS NOT NULL AND r2.comentario <> '' ORDER BY r2.fecha DESC LIMIT 1) AS ultimo_comentario
             FROM perfiles_proveedor pp
             JOIN usuarios u ON u.id = pp.usuario_id
             LEFT JOIN proveedor_categorias pc ON pc.proveedor_id = pp.id
@@ -69,6 +70,7 @@ public class PerfilProveedorDAO {
                     m.put("resenas", r.getInt("cantidad_resenas"));
                     m.put("promedio", r.getDouble("promedio"));
                     m.put("tipoPuntuacion", r.getString("tipo_puntuacion"));
+                    m.put("ultimoComentario", r.getString("ultimo_comentario"));
                     out.add(m);
                 }
             }

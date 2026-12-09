@@ -24,10 +24,12 @@ public class ServiciosServlet extends HttpServlet {
             HttpSession s = req.getSession(false);
             if (s != null && "PROVEEDOR".equals(s.getAttribute("rol")) && s.getAttribute("usuarioId") != null) {
                 long uid = ((Number) s.getAttribute("usuarioId")).longValue();
+                req.setAttribute("proveedorAprobado", esProveedorAprobado(uid));
                 Map<String, Integer> misCats = obtenerMisCategoriasProveedor(uid);
                 req.setAttribute("misCategorias", new ArrayList<>(misCats.keySet()));
                 req.setAttribute("categoriaIds", misCats);
             } else {
+                req.setAttribute("proveedorAprobado", false);
                 req.setAttribute("misCategorias", Collections.emptyList());
                 req.setAttribute("categoriaIds", Collections.emptyMap());
             }
@@ -35,6 +37,15 @@ public class ServiciosServlet extends HttpServlet {
             req.getRequestDispatcher("/WEB-INF/vistas/servicios.jsp").forward(req, resp);
         } catch (SQLException ex) {
             throw new ServletException("No se pudo cargar el catálogo.", ex);
+        }
+    }
+
+    private boolean esProveedorAprobado(long usuarioId) throws SQLException {
+        try (Connection c = Conexion.obtenerConexion(); PreparedStatement p = c.prepareStatement("SELECT verificacion FROM perfiles_proveedor WHERE usuario_id = ?")) {
+            p.setLong(1, usuarioId);
+            try (ResultSet r = p.executeQuery()) {
+                return r.next() && "APROBADO".equals(r.getString(1));
+            }
         }
     }
 
@@ -71,6 +82,10 @@ public class ServiciosServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         try {
             long uid = ((Number) s.getAttribute("usuarioId")).longValue();
+            if (!esProveedorAprobado(uid)) {
+                resp.sendRedirect(req.getContextPath() + "/servicios?error=verificacion");
+                return;
+            }
             String titulo = req.getParameter("titulo");
             String descripcion = req.getParameter("descripcion");
             String cat = req.getParameter("categoriaId");

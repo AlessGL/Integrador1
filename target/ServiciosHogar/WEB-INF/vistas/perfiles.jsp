@@ -51,7 +51,7 @@
         <main class="section">
             <span class="eyebrow">PROFESIONALES DE CONFIANZA</span>
             <h1>Encuentra al especialista que necesitas</h1>
-            <p class="muted">Compara especialidades, conoce la experiencia de cada proveedor y elige quién puede ayudarte en casa.</p>
+            <p class="muted">Compara especialidades, revisa opiniones reales de clientes y elige quién puede ayudarte en casa.</p>
 
             <form class="searchbar" method="get" action="${pageContext.request.contextPath}/perfiles">
                 <input class="field" type="text" name="q" maxlength="120" placeholder="Buscar proveedor por nombre o habilidad..." value="<%= esc(qSel)%>">
@@ -68,10 +68,6 @@
                 <button class="btn btn-primary" type="submit">Filtrar</button>
             </form>
 
-            <% if (request.getAttribute("errorPerfiles") != null) {%>
-            <div class="alert"><%= esc(String.valueOf(request.getAttribute("errorPerfiles")))%></div>
-            <% } %>
-
             <div class="grid">
                 <%
                     List<Map<String, Object>> lista = (List<Map<String, Object>>) request.getAttribute("perfiles");
@@ -87,6 +83,7 @@
                     for (Map<String, Object> p : lista) {
                         String nombre = p.get("nombre") == null ? "" : String.valueOf(p.get("nombre"));
                         String desc = (String) p.get("descripcion");
+                        String ultCom = (String) p.get("ultimoComentario");
                         Object promedioObj = p.get("promedio");
                         double promedio = promedioObj instanceof Number ? ((Number) promedioObj).doubleValue() : 0.0;
                         String foto = (String) p.get("fotoUrl");
@@ -122,9 +119,7 @@
                         <div>
                             <h3><%= esc(nombre)%></h3>
                             <span class="tag"><%= disponible ? "Disponible" : "No disponible"%></span>
-                            <% if (verificado) { %>
-                            <span class="tag" style="background:#dcfce7; color:#15803d;">✓ Verificado</span>
-                            <% }%>
+                            <% if (verificado) { %><span class="tag" style="background:#dcfce7; color:#15803d;">✓ Verificado</span><% }%>
                         </div>
                     </div>
                     <div class="provider-category">
@@ -135,14 +130,13 @@
                     <p>Experiencia: <strong><%= p.get("experiencia")%> años</strong></p>
                     <p>Tarifa referencial: <strong class="price">S/ <%= p.get("tarifa") == null ? "Por consultar" : esc(String.valueOf(p.get("tarifa")))%></strong></p>
                     <p class="rating">★ <%= String.format(java.util.Locale.US, "%.1f", promedio)%> / 5 <span class="muted">(<%= p.get("resenas")%> reseñas)</span></p>
-                    <span class="tag"><%= "DEMO".equals(p.get("tipoPuntuacion")) ? "Calificación de demostración" : "Calificación de compradores"%></span>
-
+                    <% if (ultCom != null && !ultCom.isBlank()) {%>
+                    <div class="auth-note" style="text-align:left; margin:8px 0; font-style:italic;">"<%= esc(ultCom)%>"</div>
+                    <% }%>
                     <div class="card-actions">
                         <a class="btn btn-primary" href="${pageContext.request.contextPath}/servicios?q=<%= nombreBusqueda%>">Ver servicios</a>
                         <% if (disponible && "COMPRADOR".equals(rol)) {%>
                         <a class="btn btn-outline" href="${pageContext.request.contextPath}/servicios?q=<%= nombreBusqueda%>">Contratar</a>
-                        <% } else if (disponible && usuarioId == null) { %>
-                        <a class="btn btn-outline" href="${pageContext.request.contextPath}/login">Inicia sesión para contratar</a>
                         <% } %>
                     </div>
                 </article>

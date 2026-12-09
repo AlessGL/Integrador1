@@ -28,7 +28,7 @@ public class SolicitudesServlet extends HttpServlet {
             List<Map<String, Object>> lista = new ArrayList<>();
             String sql = "PROVEEDOR".equals(rol)
                     ? """
-                  SELECT so.id, s.titulo, u.id AS comprador_id, u.nombre AS contraparte,
+                  SELECT so.id, s.titulo, u.nombre AS contraparte, u.telefono AS telefono_contraparte,
                          so.descripcion_problema, so.direccion, so.fecha_solicitada,
                          so.precio_acordado, so.monto_contraoferta, so.nota_contraoferta,
                          so.turno_negociacion, so.estado, so.adelanto_pagado, so.saldo_pagado,
@@ -44,7 +44,7 @@ public class SolicitudesServlet extends HttpServlet {
                   ORDER BY so.fecha_creacion DESC
                   """
                     : """
-                  SELECT so.id, s.titulo, pp.id AS proveedor_id, up.nombre AS contraparte,
+                  SELECT so.id, s.titulo, up.nombre AS contraparte, up.telefono AS telefono_contraparte,
                          so.descripcion_problema, so.direccion, so.fecha_solicitada,
                          so.precio_acordado, so.monto_contraoferta, so.nota_contraoferta,
                          so.turno_negociacion, so.estado, so.adelanto_pagado, so.saldo_pagado,
@@ -67,6 +67,7 @@ public class SolicitudesServlet extends HttpServlet {
                         m.put("id", rs.getLong("id"));
                         m.put("titulo", rs.getString("titulo"));
                         m.put("contraparte", rs.getString("contraparte"));
+                        m.put("telefono", rs.getString("telefono_contraparte"));
                         m.put("problema", rs.getString("descripcion_problema"));
                         m.put("direccion", rs.getString("direccion"));
                         m.put("fecha", rs.getTimestamp("fecha_solicitada"));

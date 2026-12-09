@@ -6,6 +6,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.*;
 import java.util.*;
 
@@ -27,14 +28,16 @@ public class IngresosServlet extends HttpServlet {
         long usuarioId = ((Number) s.getAttribute("usuarioId")).longValue();
 
         try (Connection c = Conexion.obtenerConexion()) {
-            BigDecimal totalCobrado = BigDecimal.ZERO;
-            BigDecimal porCobrar = BigDecimal.ZERO;
+            BigDecimal totalBruto = BigDecimal.ZERO;
+            BigDecimal totalComision = BigDecimal.ZERO;
+            BigDecimal totalNeto = BigDecimal.ZERO;
+            BigDecimal porCobrarNeto = BigDecimal.ZERO;
             List<Map<String, Object>> movimientos = new ArrayList<>();
 
             String sql = """
-                SELECT p.id, p.referencia, p.importe, p.metodo, p.fecha_pago,
+                SELECT p.referencia, p.importe, p.metodo, p.fecha_pago,
                        so.id AS solicitud_id, s.titulo AS servicio, u.nombre AS cliente,
-                       so.precio_acordado, so.adelanto_pagado, so.saldo_pagado
+                       so.saldo_pagado
                 FROM pagos p
                 JOIN solicitudes so ON so.id = p.solicitud_id
                 JOIN servicios s ON s.id = so.servicio_id
@@ -48,11 +51,18 @@ public class IngresosServlet extends HttpServlet {
                 ps.setLong(1, usuarioId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        BigDecimal imp = rs.getBigDecimal("importe");
-                        totalCobrado = totalCobrado.add(imp);
+                        BigDecimal bruto = rs.getBigDecimal("importe");
+                        BigDecimal com = bruto.multiply(new BigDecimal("0.10")).setScale(2, RoundingMode.HALF_UP);
+                        BigDecimal neto = bruto.subtract(com);
+                        totalBruto = totalBruto.add(bruto);
+                        totalComision = totalComision.add(com);
+                        totalNeto = totalNeto.add(neto);
+
                         Map<String, Object> m = new LinkedHashMap<>();
                         m.put("referencia", rs.getString("referencia"));
-                        m.put("importe", imp);
+                        m.put("bruto", bruto);
+                        m.put("comision", com);
+                        m.put("neto", neto);
                         m.put("metodo", rs.getString("metodo"));
                         m.put("fecha", rs.getTimestamp("fecha_pago"));
                         m.put("solicitudId", rs.getLong("solicitud_id"));
@@ -65,7 +75,7 @@ public class IngresosServlet extends HttpServlet {
             }
 
             String sqlPend = """
-                SELECT COALESCE(SUM(so.precio_acordado / 2), 0)
+                SELECT COALESCE(SUM((so.precio_acordado / 2) * 0.90), 0)
                 FROM solicitudes so
                 JOIN servicios s ON s.id = so.servicio_id
                 JOIN perfiles_proveedor pp ON pp.id = s.proveedor_id
@@ -75,13 +85,15 @@ public class IngresosServlet extends HttpServlet {
                 ps.setLong(1, usuarioId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        porCobrar = rs.getBigDecimal(1);
+                        porCobrarNeto = rs.getBigDecimal(1).setScale(2, RoundingMode.HALF_UP);
                     }
                 }
             }
 
-            req.setAttribute("totalCobrado", totalCobrado);
-            req.setAttribute("porCobrar", porCobrar);
+            req.setAttribute("totalBruto", totalBruto);
+            req.setAttribute("totalComision", totalComision);
+            req.setAttribute("totalNeto", totalNeto);
+            req.setAttribute("porCobrarNeto", porCobrarNeto);
             req.setAttribute("movimientos", movimientos);
             req.getRequestDispatcher("/WEB-INF/vistas/ingresos.jsp").forward(req, resp);
         } catch (SQLException e) {

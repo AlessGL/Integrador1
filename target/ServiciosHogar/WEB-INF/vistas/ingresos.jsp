@@ -9,8 +9,10 @@
     }
 %>
 <%
-    BigDecimal totalCobrado = (BigDecimal) request.getAttribute("totalCobrado");
-    BigDecimal porCobrar = (BigDecimal) request.getAttribute("porCobrar");
+    BigDecimal totalBruto = (BigDecimal) request.getAttribute("totalBruto");
+    BigDecimal totalComision = (BigDecimal) request.getAttribute("totalComision");
+    BigDecimal totalNeto = (BigDecimal) request.getAttribute("totalNeto");
+    BigDecimal porCobrarNeto = (BigDecimal) request.getAttribute("porCobrarNeto");
     List<Map<String, Object>> movimientos = (List<Map<String, Object>>) request.getAttribute("movimientos");
     if (movimientos == null) {
         movimientos = Collections.emptyList();
@@ -27,19 +29,19 @@
         <style>
             .kpi-row {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
                 gap: 1rem;
                 margin: 1.5rem 0;
             }
             .kpi-box {
                 background: #fff;
-                padding: 1.4rem;
+                padding: 1.25rem;
                 border-radius: 14px;
                 border-left: 5px solid #18794e;
                 box-shadow: 0 4px 14px rgba(0,0,0,0.05);
             }
             .kpi-num {
-                font-size: 2rem;
+                font-size: 1.75rem;
                 font-weight: 800;
                 color: #18794e;
                 margin-top: 4px;
@@ -53,10 +55,10 @@
                 box-shadow: 0 4px 14px rgba(0,0,0,0.05);
             }
             .tabla-ingresos th, .tabla-ingresos td {
-                padding: 14px;
+                padding: 13px;
                 text-align: left;
                 border-bottom: 1px solid #e6eee8;
-                font-size: 14px;
+                font-size: 13.5px;
             }
             .tabla-ingresos th {
                 background: #f1f7f3;
@@ -79,26 +81,31 @@
         </header>
 
         <main class="section">
-            <span class="eyebrow">FINANZAS DEL PROVEEDOR</span>
+            <span class="eyebrow">FINANZAS TRANSPARENTES DEL PROVEEDOR</span>
             <h1>Mis Pagos e Ingresos</h1>
-            <p class="muted">Detalle de adelantos del 50% recibidos y saldos finales acreditados por tus servicios.</p>
+            <p class="muted">Desglose de pagos recibidos (50% adelanto y 50% saldo final), comisión de plataforma (10%) y ganancia neta (90%).</p>
 
             <div class="kpi-row">
                 <div class="kpi-box">
-                    <div class="muted">TOTAL COBRADO (VERIFICADO)</div>
-                    <div class="kpi-num">S/ <%= totalCobrado%></div>
+                    <div class="muted">INGRESO NETO COBRADO (90%)</div>
+                    <div class="kpi-num">S/ <%= totalNeto%></div>
+                </div>
+                <div class="kpi-box" style="border-left-color: #0284c7;">
+                    <div class="muted">TOTAL PAGADO POR CLIENTES (100%)</div>
+                    <div class="kpi-num" style="color: #0369a1;">S/ <%= totalBruto%></div>
+                </div>
+                <div class="kpi-box" style="border-left-color: #64748b;">
+                    <div class="muted">COMISIÓN PLATAFORMA (10%)</div>
+                    <div class="kpi-num" style="color: #475569;">S/ <%= totalComision%></div>
                 </div>
                 <div class="kpi-box" style="border-left-color: #d97706;">
-                    <div class="muted">SALDO 50% PENDIENTE EN TRABAJOS ACTIVOS</div>
-                    <div class="kpi-num" style="color: #b45309;">S/ <%= porCobrar%></div>
+                    <div class="muted">SALDO NETO POR COBRAR (50%)</div>
+                    <div class="kpi-num" style="color: #b45309;">S/ <%= porCobrarNeto%></div>
                 </div>
             </div>
 
             <% if (movimientos.isEmpty()) { %>
-            <div class="card">
-                <h3>Aún no registras pagos recibidos</h3>
-                <p class="muted">Cuando un cliente pague el adelanto del 50% de un servicio aceptado, el ingreso aparecerá aquí.</p>
-            </div>
+            <div class="card"><h3>Aún no registras pagos recibidos</h3><p class="muted">Cuando un cliente pague el adelanto del 50%, el movimiento aparecerá aquí.</p></div>
             <% } else { %>
             <div style="overflow-x:auto;">
                 <table class="tabla-ingresos">
@@ -108,23 +115,24 @@
                             <th>Fecha</th>
                             <th>Servicio</th>
                             <th>Cliente</th>
-                            <th>Método</th>
-                            <th>Monto Cobrado</th>
-                            <th>Estado del Servicio</th>
+                            <th>Bruto (100%)</th>
+                            <th>Comisión (10%)</th>
+                            <th>Neto Recibido (90%)</th>
+                            <th>Estado</th>
                         </tr>
                     </thead>
                     <tbody>
                         <% for (Map<String, Object> m : movimientos) {
-                                boolean completo = Boolean.TRUE.equals(m.get("completo"));
-                        %>
+                            boolean completo = Boolean.TRUE.equals(m.get("completo"));%>
                         <tr>
                             <td><strong><%= esc((String) m.get("referencia"))%></strong></td>
                             <td><%= m.get("fecha") == null ? "-" : fmt.format(m.get("fecha"))%></td>
                             <td><%= esc((String) m.get("servicio"))%> (#<%= m.get("solicitudId")%>)</td>
                             <td><%= esc((String) m.get("cliente"))%></td>
-                            <td><%= esc((String) m.get("metodo"))%></td>
-                            <td class="green">S/ <%= m.get("importe")%></td>
-                            <td><span class="tag"><%= completo ? "100% PAGADO" : "50% ADELANTO COBRADO"%></span></td>
+                            <td>S/ <%= m.get("bruto")%></td>
+                            <td class="muted">- S/ <%= m.get("comision")%></td>
+                            <td class="green">S/ <%= m.get("neto")%></td>
+                            <td><span class="tag"><%= completo ? "100% PAGADO" : "50% ADELANTO"%></span></td>
                         </tr>
                         <% } %>
                     </tbody>
