@@ -46,12 +46,13 @@ public class AdminDashboardServlet extends HttpServlet {
                 """));
             req.setAttribute("topRemunerados", agruparDecimal(c,
                     """
-                SELECT s.titulo, COALESCE(SUM(p.importe), 0) AS total
-                FROM servicios s
+                SELECT cat.nombre, COALESCE(SUM(p.importe), 0) AS total
+                FROM categorias cat
+                LEFT JOIN servicios s ON s.categoria_id = cat.id
                 LEFT JOIN solicitudes so ON so.servicio_id = s.id
                 LEFT JOIN pagos p ON p.solicitud_id = so.id AND p.estado = 'APROBADO'
-                GROUP BY s.id, s.titulo
-                ORDER BY total DESC, s.titulo LIMIT 5
+                GROUP BY cat.id, cat.nombre
+                ORDER BY total DESC, cat.nombre
                 """));
             req.setAttribute("finanzasCategoria", agruparDecimal(c,
                     """

@@ -193,7 +193,7 @@
                 <div class="charts-grid">
                     <div class="chart-box"><h3>1. Ganancia Plataforma (10%) vs Pago Proveedores (90%)</h3><canvas id="chartFinanzasCat"></canvas></div>
                     <div class="chart-box"><h3>2. Top Servicios Más Solicitados</h3><canvas id="chartTopSolicitados"></canvas></div>
-                    <div class="chart-box"><h3>3. Top Servicios Más Remunerados (S/)</h3><canvas id="chartTopRemunerados"></canvas></div>
+                    <div class="chart-box"><h3>3. Tipos de Servicio Más Remunerados en Total (S/)</h3><canvas id="chartTopRemunerados"></canvas></div>
                     <div class="chart-box"><h3>4. Embudo de Actividad de Compradores</h3><canvas id="chartCompradores"></canvas></div>
                     <div class="chart-box"><h3>5. Disponibilidad de Proveedores</h3><canvas id="chartProveedores"></canvas></div>
                     <div class="chart-box"><h3>6. Estado de Solicitudes</h3><canvas id="chartSolicitudes"></canvas></div>
