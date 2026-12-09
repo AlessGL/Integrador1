@@ -94,14 +94,11 @@
                 <a class="green" href="<%=request.getContextPath()%>/logout">Cerrar sesión</a>
             </nav>
         </header>
-
         <main class="section">
             <span class="eyebrow">CONTRATACIONES, PAGOS 50/50 Y RESEÑAS</span>
             <h1><%= "PROVEEDOR".equals(rol) ? "Solicitudes recibidas" : "Mis solicitudes y ofertas"%></h1>
-
             <% if ("ok".equals(request.getParameter("creada"))) { %><div class="success">Tu oferta de contratación fue enviada al proveedor.</div><% } %>
             <% if ("1".equals(request.getParameter("ok"))) { %><div class="success">Actualización registrada correctamente.</div><% } %>
-
             <% if (solicitudes.isEmpty()) { %>
             <div class="card" style="margin-top:20px;"><h3>No hay solicitudes registradas</h3><p class="muted">Cuando se envíen o reciban ofertas de servicio aparecerán aquí.</p></div>
             <% } else { %>
@@ -125,7 +122,6 @@
                     <span class="tag"><%= esc(estado)%> <%= saldoPagado ? "· 100% PAGADO" : (adelantoPagado ? "· 50% ADELANTO PAGADO" : "")%></span>
                     <h3><%= esc((String) s.get("titulo"))%></h3>
                     <p><strong><%= "PROVEEDOR".equals(rol) ? "Cliente:" : "Proveedor:"%></strong> <%= esc((String) s.get("contraparte"))%></p>
-
                     <% if ("PROVEEDOR".equals(rol)) {
                             double repCli = ((Number) s.get("repCliente")).doubleValue();
                             int totRep = ((Number) s.get("totalRepCliente")).intValue();
@@ -137,19 +133,16 @@
                         <% if (alerta != null && !alerta.isBlank()) {%><br><span class="muted">Última nota: "<%= esc(alerta)%>"</span><% } %>
                     </div>
                     <% }%>
-
                     <p><strong>Detalle:</strong> <%= esc((String) s.get("problema"))%></p>
                     <p><strong>Dirección:</strong> <%= esc((String) s.get("direccion"))%></p>
                     <p><strong>Fecha:</strong> <%= fecha == null ? "-" : formato.format(fecha)%></p>
                     <p class="price">Oferta actual: S/ <%= precio%></p>
-
                     <% if (contraoferta != null) {%>
-                    <div class="alert" style="background:#fef3c7; color:#92400e;">
-                        <strong>Contraoferta del proveedor: S/ <%= contraoferta%></strong><br><small><%= esc(notaContra)%></small>
-                    </div>
-                    <% } else if (notaContra != null && !notaContra.isBlank() && "PENDIENTE".equals(estado)) {%>
+                    <div class="alert" style="background:#fef3c7; color:#92400e;"><strong>Contraoferta del proveedor: S/ <%= contraoferta%></strong><br><small><%= esc(notaContra)%></small></div>
+                        <% } else if (notaContra != null && !notaContra.isBlank() && "PENDIENTE".equals(estado)) {%>
                     <div class="auth-note" style="text-align:left; margin:8px 0;"><strong>Nota del cliente:</strong> <%= esc(notaContra)%></div>
-                    <% }%>
+                    <% } %>
+
                     <% if ("PROVEEDOR".equals(rol)) { %>
                     <% if ("PENDIENTE".equals(estado)) {%>
                     <div class="<%= bloqueoProveedor ? "zona-bloqueada-wrap" : ""%>">
@@ -172,7 +165,7 @@
                         </div>
                     </div>
                     <% } else if ("ACEPTADA".equals(estado) && !adelantoPagado) {%>
-                    <div class="auth-note" style="margin-top:12px; text-align:left;"><strong>Trato cerrado.</strong> Esperando que el cliente pague el 50% de adelanto (S/ <%= mitad%>) para iniciar.</div>
+                    <div class="auth-note" style="margin-top:12px; text-align:left;"><strong>Trato cerrado.</strong> Esperando pago del 50% de adelanto (S/ <%= mitad%>) para iniciar.</div>
                     <% } else if ("EN_PROCESO".equals(estado)) {%>
                     <form method="post" action="<%=request.getContextPath()%>/solicitudes" style="margin-top:10px;">
                         <input type="hidden" name="solicitudId" value="<%= id%>">
@@ -194,8 +187,7 @@
                         <button class="btn btn-primary full" type="submit">Publicar evaluación del cliente</button>
                     </form>
                     <% } %>
-                    <% } %>
-
+                    <% }%>
                     <% if ("COMPRADOR".equals(rol)) { %>
                     <% if ("PENDIENTE".equals(estado)) {%>
                     <div class="<%= bloqueoComprador ? "zona-bloqueada-wrap" : ""%>">
@@ -245,7 +237,6 @@
                     </form>
                     <% } else if ("FINALIZADA".equals(estado) && saldoPagado) {%>
                     <a class="btn btn-outline full" href="<%=request.getContextPath()%>/boletas" style="margin-top:8px;">Ver / Imprimir Boletas (50% + 50%)</a>
-                    <% if (!yaCalifico) { %>
                     <% if (!yaCalifico) {%>
                     <form method="post" action="<%=request.getContextPath()%>/solicitudes" style="margin-top:12px; padding-top:10px; border-top:1px solid #eee;">
                         <input type="hidden" name="solicitudId" value="<%= id%>">
