@@ -14,4 +14,5 @@ com\servicioshogar\controlador\RegistroServlet.class
 com\servicioshogar\dao\UsuarioDAO.class
 com\servicioshogar\controlador\LogoutServlet.class
 com\servicioshogar\controlador\ServiciosServlet.class
+com\servicioshogar\controlador\IngresosServlet.class
 com\servicioshogar\modelo\Usuario.class

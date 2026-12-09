@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.servicioshogar.ServiciosHogarUnitTest
 -------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.657 s -- in com.servicioshogar.ServiciosHogarUnitTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.950 s -- in com.servicioshogar.ServiciosHogarUnitTest

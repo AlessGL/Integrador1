@@ -32,13 +32,28 @@
     </head>
     <body>
         <header class="navbar">
-            <a class="logo" href="${pageContext.request.contextPath}/panel"><span class="logo-icon">S</span> ServiciosHogar</a>
+            <a class="logo" href="${pageContext.request.contextPath}/panel"><span class="logo-icon">S</span>ServiciosHogar</a>
             <nav>
                 <a href="${pageContext.request.contextPath}/perfiles">Proveedores</a>
-                <a href="${pageContext.request.contextPath}/panel">Mi panel</a>
-                <a href="${pageContext.request.contextPath}/logout">Cerrar sesión</a>
+                <a href="${pageContext.request.contextPath}/servicios">Servicios</a>
+                <% if ("COMPRADOR".equals(rol)) { %>
+                <a href="${pageContext.request.contextPath}/solicitudes">Mis Solicitudes</a>
+                <a href="${pageContext.request.contextPath}/boletas">Mis Boletas</a>
+                <a class="green" href="${pageContext.request.contextPath}/logout">Cerrar sesión</a>
+                <% } else if ("PROVEEDOR".equals(rol)) { %>
+                <a href="${pageContext.request.contextPath}/solicitudes">Solicitudes</a>
+                <a href="${pageContext.request.contextPath}/ingresos">Mis Ingresos</a>
+                <a href="${pageContext.request.contextPath}/mi-perfil">Mi Perfil</a>
+                <a class="green" href="${pageContext.request.contextPath}/logout">Cerrar sesión</a>
+                <% } else if ("ADMIN".equals(rol)) { %>
+                <a href="${pageContext.request.contextPath}/admin">Panel Admin</a>
+                <a class="green" href="${pageContext.request.contextPath}/logout">Cerrar sesión</a>
+                <% } else { %>
+                <a href="${pageContext.request.contextPath}/login">Iniciar sesión</a>
+                <% }%>
             </nav>
         </header>
+
         <main class="section">
             <span class="eyebrow">CATÁLOGO</span>
             <h1>Encuentra un servicio</h1>
@@ -68,29 +83,21 @@
             <% if ("perfil".equals(request.getParameter("error"))) { %>
             <div class="alert">Solo puedes publicar servicios dentro de tus especialidades registradas en Mi Perfil Profesional.</div>
             <% } %>
+
             <div class="grid">
                 <% if (lista == null || lista.isEmpty()) { %>
+                <article class="card"><h3>Aún no hay servicios publicados</h3><p>Registra un proveedor y publica el primer servicio.</p></article>
+                    <% } else {
+                        for (Map<String, Object> s : lista) {
+                            Object id = s.get("id");
+                    %>
                 <article class="card">
-                    <h3>Aún no hay servicios publicados</h3>
-                    <p>Registra un proveedor y publica el primer servicio.</p>
-                </article>
-                <% } else {
-                    for (Map<String, Object> s : lista) {
-                        String categoria = valor(s.get("categoria"));
-                        String titulo = valor(s.get("titulo"));
-                        String descripcion = valor(s.get("descripcion"));
-                        String proveedor = valor(s.get("proveedor"));
-                        Object precio = s.get("precio");
-                        Object experiencia = s.get("experiencia");
-                        Object id = s.get("id");
-                %>
-                <article class="card">
-                    <span class="tag"><%= categoria%></span>
-                    <h3><%= titulo%></h3>
-                    <p><%= descripcion%></p>
-                    <p class="muted">Proveedor: <strong><%= proveedor%></strong></p>
-                    <p class="price">S/ <%= valor(precio)%></p>
-                    <p class="muted">Experiencia: <%= valor(experiencia)%> años</p>
+                    <span class="tag"><%= valor(s.get("categoria"))%></span>
+                    <h3><%= valor(s.get("titulo"))%></h3>
+                    <p><%= valor(s.get("descripcion"))%></p>
+                    <p class="muted">Proveedor: <strong><%= valor(s.get("proveedor"))%></strong></p>
+                    <p class="price">S/ <%= valor(s.get("precio"))%></p>
+                    <p class="muted">Experiencia: <%= valor(s.get("experiencia"))%> años</p>
                     <div class="card-actions">
                         <a class="btn btn-outline" href="${pageContext.request.contextPath}/perfiles">Ver perfiles</a>
                         <% if ("COMPRADOR".equals(rol) && id != null) {%>
@@ -116,29 +123,22 @@
                 <% } else { %>
                 <p class="muted">Solo puedes publicar servicios correspondientes a las especialidades registradas en tu perfil.</p>
                 <form method="post" action="${pageContext.request.contextPath}/servicios">
-                    <label>Nombre del servicio
-                        <input class="field" type="text" name="titulo" maxlength="120" required>
-                    </label>
-                    <label>Descripción
-                        <textarea class="field" name="descripcion" rows="4" maxlength="1000" required></textarea>
-                    </label>
+                    <label>Nombre del servicio<input class="field" type="text" name="titulo" maxlength="120" required></label>
+                    <label>Descripción<textarea class="field" name="descripcion" rows="4" maxlength="1000" required></textarea></label>
                     <label>Categoría (Tus especialidades registradas)
                         <select class="field" name="categoriaId" required>
                             <option value="">Selecciona una de tus especialidades</option>
                             <% if (categoriaIds != null) {
                                     for (String c : misCats) {
-                                        Integer categoriaId = categoriaIds.get(c);
-                                        if (categoriaId != null) {
-                            %>
-                            <option value="<%= categoriaId%>"><%= esc(c)%></option>
+                                        Integer cid = categoriaIds.get(c);
+                                        if (cid != null) {%>
+                            <option value="<%= cid%>"><%= esc(c)%></option>
                             <% }
                                     }
                                 } %>
                         </select>
                     </label>
-                    <label>Precio referencial (S/)
-                        <input class="field" type="number" name="precio" min="0.01" max="9999999" step="0.01" required>
-                    </label>
+                    <label>Precio referencial (S/)<input class="field" type="number" name="precio" min="0.01" max="9999999" step="0.01" required></label>
                     <button class="btn btn-primary" type="submit">Publicar servicio</button>
                 </form>
                 <% } %>

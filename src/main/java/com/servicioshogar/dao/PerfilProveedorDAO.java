@@ -19,7 +19,7 @@ public class PerfilProveedorDAO {
             SELECT pp.id, pp.usuario_id, u.nombre,
                    pp.descripcion, pp.foto_url,
                    pp.experiencia_anios, pp.tarifa_referencial,
-                   pp.disponibilidad,
+                   pp.disponibilidad, pp.verificacion,
                    COALESCE(
                        NULLIF(STRING_AGG(DISTINCT COALESCE(c_perfil.nombre, c_serv.nombre), ', '), ''),
                        'Servicios para el hogar'
@@ -40,10 +40,10 @@ public class PerfilProveedorDAO {
             GROUP BY pp.id, pp.usuario_id, u.nombre,
                      pp.descripcion, pp.foto_url,
                      pp.experiencia_anios, pp.tarifa_referencial,
-                     pp.disponibilidad, pp.puntuacion_demo,
+                     pp.disponibilidad, pp.verificacion, pp.puntuacion_demo,
                      pp.resenas_demo
             HAVING (? = '' OR COALESCE(STRING_AGG(DISTINCT COALESCE(c_perfil.nombre, c_serv.nombre), ', '), '') ILIKE ?)
-            ORDER BY promedio DESC, u.nombre
+            ORDER BY CASE WHEN pp.verificacion = 'APROBADO' THEN 0 ELSE 1 END, promedio DESC, u.nombre
             """;
 
         try (Connection c = Conexion.obtenerConexion(); PreparedStatement p = c.prepareStatement(sql)) {
@@ -64,6 +64,7 @@ public class PerfilProveedorDAO {
                     m.put("experiencia", r.getInt("experiencia_anios"));
                     m.put("tarifa", r.getBigDecimal("tarifa_referencial"));
                     m.put("disponible", r.getBoolean("disponibilidad"));
+                    m.put("verificacion", r.getString("verificacion"));
                     m.put("categorias", r.getString("categorias"));
                     m.put("resenas", r.getInt("cantidad_resenas"));
                     m.put("promedio", r.getDouble("promedio"));
