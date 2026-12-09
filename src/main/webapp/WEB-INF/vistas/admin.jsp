@@ -208,7 +208,7 @@
                             <thead><tr><th>Técnico</th><th>Correo</th><th>Experiencia</th><th>Tarifa</th><th>Estado</th><th>Acciones</th></tr></thead>
                             <tbody>
                                 <% for (Map<String, Object> p : proveedores) {
-                                String ver = String.valueOf(p.get("verificacion"));%>
+                                        String ver = String.valueOf(p.get("verificacion"));%>
                                 <tr>
                                     <td><strong><%= esc(p.get("nombre"))%></strong></td>
                                     <td><%= esc(p.get("correo"))%></td>
@@ -219,8 +219,12 @@
                                         <form method="post" action="${pageContext.request.contextPath}/admin" style="display:inline;">
                                             <input type="hidden" name="accion" value="verificar_proveedor">
                                             <input type="hidden" name="perfilId" value="<%= p.get("id")%>">
+                                            <% if (!"APROBADO".equals(ver)) { %>
                                             <button class="btn-sm btn-approve" name="estado" value="APROBADO">Aprobar</button>
-                                            <button class="btn-sm btn-reject" name="estado" value="RECHAZADO">Rechazar</button>
+                                            <% } %>
+                                            <% if (!"RECHAZADO".equals(ver)) {%>
+                                            <button class="btn-sm btn-reject" name="estado" value="RECHAZADO"><%= "APROBADO".equals(ver) ? "Revocar" : "Rechazar"%></button>
+                                            <% } %>
                                         </form>
                                     </td>
                                 </tr>
@@ -277,7 +281,7 @@
                             <thead><tr><th>Servicio</th><th>Categoría</th><th>Proveedor</th><th>Precio</th><th>Estado</th><th>Acción</th></tr></thead>
                             <tbody>
                                 <% for (Map<String, Object> s : servicios) {
-                                boolean act = (Boolean) s.get("activo");%>
+                                        boolean act = (Boolean) s.get("activo");%>
                                 <tr>
                                     <td><strong><%= esc(s.get("titulo"))%></strong></td>
                                     <td><%= esc(s.get("categoria"))%></td>
@@ -307,7 +311,7 @@
                             <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead>
                             <tbody>
                                 <% for (Map<String, Object> u : usuarios) {
-                                String est = String.valueOf(u.get("estado"));%>
+                                        String est = String.valueOf(u.get("estado"));%>
                                 <tr>
                                     <td><%= esc(u.get("nombre"))%></td>
                                     <td><%= esc(u.get("correo"))%></td>
